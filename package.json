@@ -1,0 +1,41 @@
+{
+  "name": "getneaps",
+  "version": "0.1.3",
+  "description": "Local-first workspace for AI coding agents",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "neaps": "bin/neaps.js"
+  },
+  "files": [
+    "bin",
+    "src",
+    "public"
+  ],
+  "engines": {
+    "node": ">=22.13"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/getneaps/neaps-app.git"
+  },
+  "homepage": "https://github.com/getneaps/neaps-app#readme",
+  "bugs": "https://github.com/getneaps/neaps-app/issues",
+  "keywords": [
+    "ai",
+    "coding-agent",
+    "claude-code",
+    "codex",
+    "git-worktree",
+    "local-first",
+    "cli"
+  ],
+  "scripts": {
+    "start": "node bin/neaps.js start",
+    "test": "node --test",
+    "prepublishOnly": "npm test"
+  },
+  "dependencies": {
+    "@anthropic-ai/claude-code": "^2.1.355"
+  }
+}

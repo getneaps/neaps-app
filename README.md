@@ -1,0 +1,113 @@
+# NEAPS
+
+A local workspace for coding agents. You write a ticket, an agent works on it in a separate copy of your repo, then you read the changes and decide: approve, request changes, or discard.
+
+Requires Node.js 22.13+ and git. Claude Code is installed along with NEAPS.
+
+## Install
+
+    npm install -g getneaps
+    neaps login
+    neaps start --open
+
+The board opens at http://localhost:4620. See all commands with `neaps help`.
+
+## Run from source
+
+On Windows, download the repo and double-click `Open NEAPS.cmd`. It installs what is missing, asks you to sign in to Claude if needed, and opens the board.
+
+From a terminal:
+
+    git clone https://github.com/getneaps/neaps-app.git
+    cd neaps-app
+    npm install
+    node bin/neaps.js login
+    npm start
+
+To use the `neaps` command from any folder, run `npm link` once in this folder.
+
+## Agents
+
+- **Claude Code**: included; sign in once with `neaps login`
+- **Codex**: `npm install -g @openai/codex`, then run `codex` once to sign in
+- **Demo**: a simulation, not AI. It only writes one file so you can try the flow
+
+### Models and usage
+
+Pick **Haiku**, **Sonnet** or **Opus** next to Claude Code in the agent list. Plain **Claude Code** uses the default model from your own settings.
+
+A ticket shows the tokens it used and what they would cost at API prices. The board shows how much of your Claude plan was used at the last run, when Claude Code reports it. A run you stop is not counted, and Codex does not report usage to NEAPS.
+
+### Notifications
+
+Click **Notifications off** on the board to turn them on. Your browser then tells you when an agent finishes, fails or needs your permission. Keep the board open in a tab; it can be in the background.
+
+## When the agent is done
+
+- **Try the result**: enter a command such as `npm test` or `npm start` and see its output on the ticket. It runs in the ticket's working copy, not in your original repo. If a dev server prints a localhost address, a link appears.
+- **Check with AI**: a second agent reads the changes and leaves notes, without changing files.
+- **Approve**: merge straight into your local branch.
+- **Create PR on GitHub**: pushes the branch to `origin` and opens a PR. Needs the [GitHub CLI](https://cli.github.com), signed in with `gh auth login`. After the PR is merged on GitHub, click **Check PR status**.
+
+## Objectives
+
+An objective is one big goal made up of several tickets.
+
+1. Click **Objectives**, describe the goal, then click **Suggest tickets**. The agent reads the project without changing it.
+2. Tick the suggestions you want. You can edit their titles and details first. Tickets are only created when you click **Create selected tickets**.
+3. Run the tickets one by one from the board. The objective shows your progress.
+4. Click **Suggest more tickets** at any time. The agent looks at the existing tickets and suggests what comes next.
+
+Agents never run an objective's tickets on their own. Deleting an objective does not delete its tickets.
+
+## Chat
+
+**Chat** opens a conversation about the selected project. The agent can only read files; it cannot change them or run commands. Click **Turn into ticket** on an answer to create a ticket from it, and edit it before saving.
+
+You can switch agents in the middle of a chat, because the history is sent again with every message. Long chats therefore use more of your quota.
+
+## Permissions
+
+Claude Code may edit files in its working folder, but other commands, such as installing packages or running tests, wait for your permission on the board. The ticket's card shows **Needs your permission**.
+
+- **Allow** applies once. **Allow, and do not ask again for this command** applies to that exact command until the agent finishes.
+- Commands you allow run with your account's permissions, so read them before you click.
+- Commands already allowed in your own Claude Code settings are not asked about again.
+- Codex does not use these buttons yet; it is limited by its own sandbox.
+
+To see this without AI, write "try permission" in a ticket and run the Demo agent.
+
+## Notes on trying the result
+
+- The command runs with your account's permissions and can do anything on your computer, just like in a terminal.
+- The working copy has no `node_modules`, so run `npm install` first if your project uses packages.
+- Files created while trying are not merged. They are cleaned up when you request changes, except those ignored by `.gitignore`.
+- Stop the command before you approve or discard the result.
+
+## Schedules
+
+**Schedules** creates a ticket and runs an agent every hour, day, or week. Schedules only run while NEAPS is on. A missed run happens once when NEAPS starts again. If the previous ticket from the same schedule is not finished, that run is skipped.
+
+## How it works
+
+- Each ticket has a branch named `neaps/ticket-<id>-<code>` in its own working folder (a git worktree). Your main repo only changes when you click Approve.
+- The working folder is not a full sandbox. Agents are still programs running on your computer under your account, so use them in repos you trust.
+- Data is stored in `~/.neaps` (change it with the `NEAPS_HOME` variable). The server can only be opened from this computer. AI agents still send code to their providers.
+
+## Project layout
+
+- `bin/neaps.js`: CLI commands
+- `src/runner.js`: runs agents, approves, rejects
+- `src/permissions.js`, `src/permission-mcp.js`: permission requests from agents
+- `src/objectives.js`: big goals and ticket suggestions
+- `src/chats.js`: conversations with an agent
+- `src/schedules.js`: scheduled tasks
+- `src/github.js`: creates and checks PRs through `gh`
+- `src/agents.js`: the list of agents; add new ones here
+- `src/server.js`, `src/db.js`, `src/git.js`: server, database, git
+- `public/`: the board interface
+- `npm test`: full flow tests
+
+## License
+
+[MIT](LICENSE)

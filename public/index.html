@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NEAPS Board</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header>
+  <span class="logo"><img src="logo.svg" alt="" width="25" height="26">NEAPS</span>
+  <label class="project">Project <select id="project"></select></label>
+  <button id="add-project" type="button">Add project</button>
+  <button id="open-objectives" type="button">Objectives</button>
+  <button id="open-chat" type="button">Chat</button>
+  <button id="open-schedules" type="button">Schedules</button>
+  <button id="alerts" type="button"></button>
+  <button id="add-ticket" type="button" class="primary">Create ticket</button>
+</header>
+<p id="notice" role="alert" hidden></p>
+<p id="limits" class="mono" hidden></p>
+<main id="board"></main>
+
+<dialog id="project-dialog" aria-labelledby="pd-title">
+  <form>
+    <h2 id="pd-title">Add project</h2>
+    <label>Path to a git repo folder <input name="path" required placeholder="D:\my-project" autocomplete="off"></label>
+    <p class="error" role="alert"></p>
+    <div class="row"><button class="primary">Add</button><button type="button" data-close>Cancel</button></div>
+  </form>
+</dialog>
+
+<dialog id="chat-dialog" class="drawer chat" aria-labelledby="c-title">
+  <div class="drawer-head"><h2 id="c-title">Chat</h2><button type="button" data-close>Close</button></div>
+  <div class="row chat-pick">
+    <select id="c-list" aria-label="Chat"></select>
+    <button type="button" id="c-delete" hidden class="danger" data-label="Delete chat">Delete chat</button>
+  </div>
+  <div id="c-messages" role="log" tabindex="0" aria-label="Conversation"></div>
+  <p id="c-status" class="mono" role="status"></p>
+  <p id="c-error" class="error" role="alert"></p>
+  <form id="c-form">
+    <label>Message <textarea id="c-text" rows="3" placeholder="Ask about this project"></textarea></label>
+    <div class="row">
+      <select id="c-agent" aria-label="Agent"></select>
+      <button id="c-send" class="primary">Send</button>
+      <button type="button" id="c-stop" hidden>Stop</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="objective-dialog" class="drawer" aria-labelledby="o-heading">
+  <div class="drawer-head"><h2 id="o-heading">Objectives</h2><button type="button" data-close>Close</button></div>
+  <select id="o-list" class="wide" aria-label="Objective"></select>
+  <form id="o-new">
+    <p class="note">Describe one big goal. The agent reads the project and suggests tickets. You choose which ones to create.</p>
+    <label>Goal <input name="title" required autocomplete="off" placeholder="Online store ready to take orders"></label>
+    <label>Details (optional) <textarea name="body" rows="4"></textarea></label>
+    <div class="row"><button class="primary">Save objective</button></div>
+  </form>
+  <div id="o-view" hidden>
+    <h3 id="o-title"></h3>
+    <p id="o-body" class="note"></p>
+    <label id="o-progress-label"><span id="o-count"></span><progress id="o-progress"></progress></label>
+    <p id="o-note"></p>
+    <ul id="o-tickets"></ul>
+    <form id="o-proposals" hidden>
+      <h3>Suggested tickets</h3>
+      <div id="o-items"></div>
+      <div class="row"><button class="primary">Create selected tickets</button><button type="button" id="o-dismiss">Dismiss suggestions</button></div>
+    </form>
+    <div class="row" id="o-actions">
+      <select id="o-agent" aria-label="Agent"></select>
+      <button type="button" id="o-plan"></button>
+      <button type="button" id="o-stop" hidden>Stop</button>
+      <button type="button" id="o-toggle"></button>
+      <button type="button" id="o-delete" class="danger" data-label="Delete objective">Delete objective</button>
+    </div>
+    <p id="o-status" class="mono" role="status"></p>
+  </div>
+  <p id="o-error" class="error" role="alert"></p>
+</dialog>
+
+<dialog id="ticket-dialog" aria-labelledby="td-title">
+  <form>
+    <h2 id="td-title">Create ticket</h2>
+    <label>Title <input name="title" required autocomplete="off"></label>
+    <label>Details for the agent <textarea name="body" rows="6"></textarea></label>
+    <label id="t-objective-label">Objective (optional) <select name="objectiveId" id="t-objective"></select></label>
+    <p class="error" role="alert"></p>
+    <div class="row"><button class="primary">Create ticket</button><button type="button" data-close>Cancel</button></div>
+  </form>
+</dialog>
+
+<dialog id="schedule-dialog" aria-labelledby="sd-title">
+  <h2 id="sd-title">Schedules</h2>
+  <p class="note">Each time, NEAPS creates a ticket and runs the agent. The result still waits for your approval. Schedules only run while NEAPS is on.</p>
+  <ul id="schedules"></ul>
+  <form>
+    <h3>New schedule</h3>
+    <label>Title <input name="title" required autocomplete="off" placeholder="Update dependencies"></label>
+    <label>Details for the agent <textarea name="body" rows="3"></textarea></label>
+    <label>How often <select name="every"><option value="1440">Every day</option><option value="10080">Every week</option><option value="60">Every hour</option></select></label>
+    <label>Agent <select name="agent" id="s-agent"></select></label>
+    <p class="error" role="alert"></p>
+    <div class="row"><button class="primary">Save schedule</button><button type="button" data-close>Close</button></div>
+  </form>
+</dialog>
+
+<dialog id="detail" class="drawer" aria-labelledby="d-title">
+  <div class="drawer-head"><span id="d-meta" class="mono"></span><button type="button" data-close>Close</button></div>
+  <h2 id="d-title"></h2>
+  <p id="d-body"></p>
+  <p id="d-usage" class="mono"></p>
+  <p id="d-pr-line"><a id="d-pr-link" target="_blank" rel="noopener noreferrer"></a></p>
+  <section id="d-asks" role="alert"></section>
+  <div id="d-controls">
+    <label id="d-feedback-label">Requested changes <textarea id="d-feedback" rows="3"></textarea></label>
+    <div class="row">
+      <button type="button" id="d-approve" class="primary"></button>
+      <select id="d-agent" aria-label="Agent"></select>
+      <button type="button" id="d-run"></button>
+      <button type="button" id="d-review">Check with AI</button>
+      <button type="button" id="d-pr"></button>
+      <button type="button" id="d-sync">Check PR status</button>
+      <button type="button" id="d-stop">Stop agent</button>
+      <button type="button" id="d-reject" class="danger" data-label="Discard result"></button>
+      <button type="button" id="d-delete" class="danger" data-label="Delete ticket"></button>
+    </div>
+    <p id="d-hint" class="mono"></p>
+    <p id="d-error" class="error" role="alert"></p>
+  </div>
+  <section id="d-try" hidden>
+    <h3>Try the result</h3>
+    <form id="d-try-form">
+      <label>Command to run in this ticket's working copy <input id="d-try-command" autocomplete="off" spellcheck="false" placeholder="npm test"></label>
+      <p id="d-try-hint" class="note" hidden>This copy has no node_modules yet. If your project uses packages, enter for example: npm install &amp;&amp; npm test</p>
+      <div class="row"><button id="d-try-run">Run command</button><button type="button" id="d-try-stop" hidden>Stop command</button></div>
+    </form>
+    <p id="d-try-error" class="error" role="alert"></p>
+    <p id="d-try-result" class="mono" role="status"></p>
+    <p id="d-try-link-line" hidden><a id="d-try-link" target="_blank" rel="noopener noreferrer"></a></p>
+    <pre id="d-try-output" tabindex="0" aria-label="Command output" hidden></pre>
+  </section>
+  <section id="d-diff-section"><h3>Changes</h3><pre id="d-diff" tabindex="0"></pre></section>
+  <section><h3>Log</h3><ol id="d-log"></ol></section>
+</dialog>
+<script src="app.js"></script>
+</body>
+</html>
