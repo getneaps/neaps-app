@@ -3,20 +3,23 @@
 @font-face { font-family: "JetBrains Mono"; src: url(fonts/jetbrains-mono.woff2) format("woff2"); font-weight: 100 800; font-display: swap; }
 :root {
   color-scheme: dark;
-  --bg: #0a0a0a; --panel: #111; --raised: #1a1a1a; --line: #2e2e2e;
-  --text: #fff; --muted: #a3a3a3; --blue: #2563eb; --blue-text: #60a5fa; --red: #f87171; --green: #4ade80;
+  --bg: #07080d; --panel: #0d0e17; --raised: #161827; --line: #232639; --edge: #343852;
+  --text: #f4f5ff; --muted: #a9aec4; --blue: #2f62e6; --blue-text: #93b4ff; --violet: #a78bfa; --red: #f87171; --green: #4ade80;
   --mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
 }
 /* No joined symbols: code such as => and +++ must look exactly as written. */
 * { box-sizing: border-box; margin: 0; font-variant-ligatures: none !important; }
 [hidden] { display: none !important; }
 body { background: var(--bg); color: var(--text); font: 15px/1.5 "Space Grotesk", system-ui, sans-serif; }
-button, input, textarea, select { font: inherit; color: var(--text); background: var(--bg); border: 1px solid #444; border-radius: 6px; padding: 8px 14px; }
-button { cursor: pointer; font-weight: 600; }
-button:hover { border-color: #777; }
+/* The depth lines and the glow of the website. They stay still while the board scrolls. */
+body::before, body::after { content: ""; position: fixed; inset: 0; z-index: -1; height: 100vh; height: 100lvh; pointer-events: none; background: url(contours.svg) center / cover; }
+body::after { z-index: -2; background: radial-gradient(760px 480px at 50% 200px, #4a45d666, transparent), radial-gradient(900px 600px at 50% 100%, #1d3fa84d, transparent); }
+button, input, textarea, select { font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--edge); border-radius: 12px; padding: 8px 14px; }
+button { cursor: pointer; font-weight: 600; background: #11131f; border-radius: 99px; padding: 8px 16px; }
+button:hover { border-color: #8b90a8; }
 button:disabled { opacity: .5; cursor: default; }
-button.primary { background: var(--blue); border-color: var(--blue); }
-button.primary:hover { background: #1d4ed8; }
+button.primary { background: linear-gradient(100deg, #2f62e6, #6a45e0); border-color: #7d86ff; color: #fff; }
+button.primary:hover { background: linear-gradient(100deg, #2955cc, #5b39c9); }
 button.danger { color: var(--red); }
 :focus-visible { outline: 2px solid var(--blue-text); outline-offset: 2px; }
 h2 { font-size: 24px; line-height: 1.2; letter-spacing: -.03em; overflow-wrap: anywhere; }
@@ -26,28 +29,29 @@ h3 { font-size: 15px; margin: 28px 0 10px; }
 .error:empty, #d-hint:empty, #d-body:empty { display: none; }
 .row { display: flex; flex-wrap: wrap; gap: 10px; }
 
-header { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 14px 24px; border-bottom: 1px solid var(--line); }
+header { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 16px 24px 0; padding: 12px 14px 12px 20px; border: 1px solid transparent; border-radius: 20px;
+  background: linear-gradient(#0b0c14, #0b0c14) padding-box, linear-gradient(95deg, var(--violet), var(--line) 28%, var(--line) 72%, #60a5fa) border-box; box-shadow: 0 12px 40px #05061299; }
 .logo { display: flex; align-items: center; gap: 8px; font-size: 21px; font-weight: 700; letter-spacing: -.02em; }
 .project { margin-left: auto; display: flex; align-items: center; gap: 8px; color: var(--muted); }
 .project select { max-width: 220px; }
-#notice { padding: 10px 24px; background: #3b1212; }
+#notice { margin: 16px 24px 0; padding: 10px 20px; border-radius: 12px; background: #3b1212; }
 #limits { padding: 14px 24px 0; }
 #limits.high { color: #fbbf24; }
 #d-usage { margin-top: 10px; }
 #d-usage:empty { display: none; }
 
 #board { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; padding: 24px; align-items: start; }
-.column { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px; min-height: 160px; }
+.column { background: var(--panel); border: 1px solid var(--line); border-radius: 22px; padding: 18px; min-height: 160px; }
 .column h2 { font-size: 15px; letter-spacing: 0; display: flex; justify-content: space-between; margin-bottom: 12px; }
 .column h2 span { color: var(--muted); font-weight: 400; }
-.card { display: block; width: 100%; text-align: left; background: var(--raised); border-color: var(--line); padding: 12px; margin-top: 8px; overflow-wrap: anywhere; }
+.card { display: block; width: 100%; text-align: left; background: var(--raised); border-color: var(--line); border-radius: 14px; padding: 14px; margin-top: 8px; overflow-wrap: anywhere; }
 .card span { display: block; font-weight: 400; margin-bottom: 4px; }
 .card .failed { color: var(--red); }
 .empty { grid-column: 1 / -1; max-width: 520px; margin: 12vh auto; text-align: center; color: var(--muted); }
 .empty h2 { color: var(--text); margin-bottom: 10px; }
 .empty button { margin-top: 20px; color: var(--text); }
 
-dialog { margin: auto; width: min(520px, calc(100vw - 32px)); background: var(--panel); color: var(--text); border: 1px solid #444; border-radius: 12px; padding: 24px; }
+dialog { margin: auto; width: min(520px, calc(100vw - 32px)); background: var(--panel); color: var(--text); border: 1px solid var(--edge); border-radius: 22px; padding: 28px; }
 dialog::backdrop { background: #000a; }
 form, #d-controls { display: grid; gap: 16px; }
 form label, #d-controls label { display: grid; gap: 6px; color: var(--muted); }
@@ -66,7 +70,8 @@ pre span { display: block; min-height: 1.6em; white-space: pre; }
 @media (max-width: 860px) {
   #board { grid-template-columns: 1fr; padding: 16px; }
   .column { min-height: 0; }
-  header { padding: 14px 16px; }
+  header { margin: 12px 12px 0; padding: 12px 14px; }
+  #notice { margin: 12px 12px 0; }
   #limits { padding: 14px 16px 0; }
   .project { margin-left: 0; order: 1; width: 100%; }
   .project select { flex: 1; max-width: none; }

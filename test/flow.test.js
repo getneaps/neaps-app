@@ -322,11 +322,15 @@ test('other sites cannot call the server', async () => {
   assert.equal(status, 403);
 });
 
-test('the board serves its own fonts', async () => {
+test('the board serves its own fonts and background', async () => {
   const css = await (await fetch(`${base}/app.css`)).text();
   const urls = [...css.matchAll(/url\(([^)]+)\)/g)].map((m) => m[1]);
-  assert.equal(urls.length, 2);
-  for (const url of urls) {
+  assert.equal(urls.length, 3);
+  const image = await fetch(new URL(urls.find((u) => u.endsWith('.svg')), `${base}/app.css`));
+  assert.equal(image.status, 200);
+  assert.match(image.headers.get('content-type'), /^image\/svg\+xml/);
+  assert.match(await image.text(), /^<svg /);
+  for (const url of urls.filter((u) => !u.endsWith('.svg'))) {
     const r = await fetch(new URL(url, `${base}/app.css`));
     assert.equal(r.status, 200);
     assert.match(r.headers.get('content-type'), /^font\/woff2/);

@@ -1,6 +1,6 @@
 {
   "name": "getneaps",
-  "version": "0.1.5",
+  "version": "0.1.6",
   "description": "A ticket board for Claude Code and Codex that runs on your computer",
   "license": "MIT",
   "type": "module",
