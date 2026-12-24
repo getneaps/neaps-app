@@ -88,9 +88,11 @@ function renderLimits() {
 }
 
 // Notifications work while the board is open in a browser tab, also in the background.
-const alertsOn = () => 'Notification' in window && Notification.permission === 'granted' && localStorage.getItem('alerts') === 'on';
+// Phones offer them only to websites with a service worker, so the button is hidden there.
+const canAlert = 'Notification' in window && matchMedia('(hover: hover)').matches;
+const alertsOn = () => canAlert && Notification.permission === 'granted' && localStorage.getItem('alerts') === 'on';
 function renderAlerts() {
-  $('alerts').hidden = !('Notification' in window);
+  $('alerts').hidden = !canAlert;
   $('alerts').textContent = alertsOn() ? 'Notifications on' : 'Notifications off';
   $('alerts').setAttribute('aria-pressed', String(alertsOn()));
 }

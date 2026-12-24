@@ -322,6 +322,43 @@ test('other sites cannot call the server', async () => {
   assert.equal(status, 403);
 });
 
+test('only the connected account can open the board through Tailscale', async () => {
+  const { connect, disconnect, tailscale } = await import('../src/phone.js');
+  const host = 'laptop.example.ts.net';
+  const ran = [];
+  let shared = {};
+  const status = { BackendState: 'Running', Self: { DNSName: `${host}.`, UserID: 7 }, User: { 7: { LoginName: 'me@example.com' } } };
+  tailscale.read = async (...args) => (args[0] === 'status' ? status : shared);
+  tailscale.run = async (...args) => { ran.push(args.join(' ')); };
+  const get = (headers, path = '/api/state', method = 'GET') => new Promise((ok) => {
+    request(base + path, { method, headers: { host, ...headers } }, (r) => { r.resume(); ok(r.statusCode); }).end(method === 'POST' ? '{}' : undefined);
+  });
+  const me = { 'tailscale-user-login': 'me@example.com' };
+  assert.equal(await get(me), 403, 'closed until the phone is connected');
+
+  assert.equal((await connect(4620)).url, `https://${host}`);
+  assert.deepEqual(ran, ['serve --bg http://127.0.0.1:4620']);
+  assert.equal(await get(me), 200);
+  assert.equal(await get(me, '/board.webmanifest'), 200);
+  assert.equal(await get({}), 403, 'no account');
+  assert.equal(await get({ 'tailscale-user-login': 'other@example.com' }), 403, 'another account');
+  assert.equal(await get({ ...me, 'tailscale-funnel-request': '?1' }), 403, 'the public internet');
+  assert.equal(await get({ ...me, host: 'evil.example' }), 403, 'another address');
+  const post = { ...me, 'content-type': 'application/json' };
+  assert.equal(await get({ ...post, origin: 'https://evil.example' }, '/api/projects', 'POST'), 403, 'another site');
+  assert.equal(await get({ ...post, origin: `https://${host}` }, '/api/projects', 'POST'), 400, 'allowed, but the path is missing');
+
+  shared = { TCP: { 443: { HTTPS: true } }, Web: { [`${host}:443`]: { Handlers: { '/': { Proxy: 'http://127.0.0.1:4620' } } } } };
+  assert.equal(await disconnect(), true);
+  assert.equal(ran.at(-1), 'serve --https=443 off');
+  assert.equal(await get(me), 403, 'closed again');
+  assert.equal(await disconnect(), false);
+  shared.Web[`${host}:443`].Handlers['/'].Proxy = 'http://127.0.0.1:3000';
+  await assert.rejects(connect(4620), /already shares something else/);
+  status.BackendState = 'Stopped';
+  await assert.rejects(connect(4620), /not connected/);
+});
+
 test('the board serves its own fonts and background', async () => {
   const css = await (await fetch(`${base}/app.css`)).text();
   const urls = [...css.matchAll(/url\(([^)]+)\)/g)].map((m) => m[1]);

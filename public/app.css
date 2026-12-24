@@ -130,3 +130,19 @@ pre span { display: block; min-height: 1.6em; white-space: pre; }
 #d-try-link-line { margin-top: 8px; }
 #d-try-link { color: var(--blue-text); overflow-wrap: anywhere; }
 #d-try-output { margin-top: 10px; max-height: 40vh; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* Fingers need larger targets, and iPhones zoom in on fields with text below 16px. */
+@media (hover: none) {
+  button { min-height: 44px; }
+  input:not([type=checkbox]), textarea, select, #d-try-command { min-height: 44px; font-size: 16px; }
+  #schedules button, .msg button { font-size: 15px; }
+}
+@media (max-width: 600px) {
+  header { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  header .logo { grid-column: 1; }
+  header #add-ticket { grid-column: 2 / -1; grid-row: 1; }
+  header button { padding-inline: 8px; }
+  header .project { grid-column: 1 / -1; order: 0; }
+  header #add-project, header #alerts { grid-column: 1 / -1; }
+  dialog { padding: 20px; }
+}

@@ -5,6 +5,7 @@ import { listAgents } from './agents.js';
 import * as chats from './chats.js';
 import { addProject } from './git.js';
 import * as objectives from './objectives.js';
+import * as phone from './phone.js';
 import * as permissions from './permissions.js';
 import * as runner from './runner.js';
 import * as schedules from './schedules.js';
@@ -15,6 +16,8 @@ const FILES = {
   '/app.js': ['app.js', 'text/javascript'],
   '/logo.svg': ['logo.svg', 'image/svg+xml'],
   '/icon.svg': ['icon.svg', 'image/svg+xml'],
+  '/touch-icon.png': ['touch-icon.png', 'image/png'],
+  '/board.webmanifest': ['board.webmanifest', 'application/manifest+json'],
   '/contours.svg': ['contours.svg', 'image/svg+xml'],
   '/fonts/space-grotesk.woff2': ['fonts/space-grotesk.woff2', 'font/woff2'],
   '/fonts/jetbrains-mono.woff2': ['fonts/jetbrains-mono.woff2', 'font/woff2'],
@@ -111,11 +114,12 @@ export function serve(port) {
       res.writeHead(status, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' });
       res.end(JSON.stringify(data));
     };
-    // This server can run agents, so other sites must not be able to call it.
+    // This server can run agents, so other sites must not be able to call it. The user's own phone can, after "neaps phone".
     const actual = server.address()?.port;
     const hosts = [`localhost:${actual}`, `127.0.0.1:${actual}`];
     const origin = req.headers.origin;
-    if (!hosts.includes(req.headers.host) || (origin && !hosts.some((h) => origin === `http://${h}`))) {
+    const local = hosts.includes(req.headers.host) && (!origin || hosts.some((h) => origin === `http://${h}`));
+    if (!local && !phone.allows(req.headers)) {
       return send(403, { error: 'Access denied.' });
     }
     if (req.method === 'POST' && !req.headers['content-type']?.startsWith('application/json')) {

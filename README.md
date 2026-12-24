@@ -16,6 +16,16 @@ Free and open source. You need Node.js 22.13 or newer, and git. Claude Code is i
 
 The last command opens the board in your browser at http://localhost:4620. That address works only on your own computer, while NEAPS is running. See all commands with `neaps help`.
 
+## Use your phone
+
+The board also opens on an iPhone or Android phone. NEAPS keeps running on your computer, which must be on.
+
+1. Install [Tailscale](https://tailscale.com/download) on your computer and phone, and sign in with the same account on both. It links your own devices in a private network, and its Personal plan is free.
+2. Start NEAPS, then run `neaps phone` in a second terminal. The first time, Tailscale may show a link where you turn on HTTPS.
+3. Open the address it shows on your phone.
+
+Only your own Tailscale account can open the board this way, and the address is not open to the public internet. Anyone who can use your phone can run commands on your computer through the board, so keep it locked. `neaps phone off` closes it again.
+
 ## Run from source
 
 On Windows, download the repo and double-click `Open NEAPS.cmd`. It installs what is missing, asks you to sign in to Claude if needed, and opens the board.
@@ -98,7 +108,7 @@ To see this without an account, write "try permission" in a ticket and run Demo.
 
 - Each ticket has a branch named `neaps/ticket-<id>-<code>` in its own working folder (a git worktree). Your main repo only changes when you click Approve.
 - The working folder is not a full sandbox. Claude Code and Codex run as programs under your account, so use them in repos you trust.
-- Data is stored in `~/.neaps` (change it with the `NEAPS_HOME` variable). The board can only be opened from this computer, and the app sends us no usage data. Code leaves your computer in two cases: Claude Code sends what it reads to Anthropic, and Codex to OpenAI, and a pull request sends the branch to GitHub.
+- Data is stored in `~/.neaps` (change it with the `NEAPS_HOME` variable). The board can only be opened from this computer, and from your own phone after `neaps phone`. The app sends us no usage data. Code leaves your computer in two cases: Claude Code sends what it reads to Anthropic, and Codex to OpenAI, and a pull request sends the branch to GitHub.
 
 ## Project layout
 
@@ -110,6 +120,7 @@ To see this without an account, write "try permission" in a ticket and run Demo.
 - `src/schedules.js`: scheduled tasks
 - `src/github.js`: creates and checks PRs through `gh`
 - `src/agents.js`: the list of agents; add new ones here
+- `src/phone.js`: opens the board on your phone through Tailscale
 - `src/server.js`, `src/db.js`, `src/git.js`: server, database, git
 - `public/`: the board interface
 - `npm test`: full flow tests

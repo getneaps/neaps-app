@@ -5,6 +5,7 @@ const HELP = `NEAPS - local workspace for coding agents
 
   neaps start [port] [--open]   Start the board (default: 4620); --open opens the browser
   neaps login                   Sign in to Claude (once)
+  neaps phone [port|off]        Open the board on your phone through Tailscale
   neaps init [folder]           Register a git repo as a project
   neaps add "title" ["details"] Create a ticket for the repo in this folder
   neaps list                    List all tickets
@@ -49,6 +50,14 @@ try {
     const r = claude.endsWith('.cmd') ? spawnSync(`"${claude}" auth login`, { stdio: 'inherit', shell: true })
       : spawnSync(claude, ['auth', 'login'], { stdio: 'inherit' });
     process.exitCode = r.status ?? 1;
+  } else if (command === 'phone') {
+    const { connect, disconnect } = await import('../src/phone.js');
+    if (args[0] === 'off') {
+      console.log(await disconnect() ? 'Your phone can no longer open the board.' : 'No phone is connected.');
+    } else {
+      const { url, login } = await connect(port);
+      console.log(`Open this address on your phone:\n\n  ${url}\n\nTailscale must be on there, signed in as ${login}. Keep this computer and NEAPS on.\nTo turn this off: neaps phone off`);
+    }
   } else if (command === 'init') {
     const { resolve } = await import('node:path');
     const { addProject } = await import('../src/git.js');
