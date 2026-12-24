@@ -2,7 +2,7 @@ import { after, before, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFile, spawn } from 'node:child_process';
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { request } from 'node:http';
+import { createServer, request } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createInterface } from 'node:readline';
@@ -407,4 +407,19 @@ test('usage is added up per ticket and plan limits are shown until they reset', 
 test('Claude Code logs are translated', async () => {
   const { parseClaude } = await import('../src/agents.js');
   assert.deepEqual(parseClaude('{"type":"assistant","message":{"content":[{"type":"text","text":"hi"},{"type":"tool_use","name":"Edit","input":{"file_path":"a.js"}}]}}'), ['hi', '→ Edit a.js']);
+  assert.match(parseClaude('{"type":"result","is_error":true,"result":"Not logged in · Please run /login"}')[0], /Run "neaps login"/);
+  assert.deepEqual(parseClaude('{"type":"result","is_error":true,"result":"Overloaded"}'), ['Failed: Overloaded']);
+});
+
+test('a second start says what is going on and exits', async () => {
+  const cli = fileURLToPath(new URL('../bin/neaps.js', import.meta.url));
+  const start = (port) => exec(process.execPath, [cli, 'start', String(port)], { timeout: 15_000 });
+  assert.match((await start(server.address().port)).stdout, /already running/);
+  const other = createServer((req, res) => res.end('hello'));
+  await new Promise((ok) => other.listen(0, '127.0.0.1', ok));
+  try {
+    await assert.rejects(start(other.address().port), (e) => e.code === 1 && /used by another program/.test(e.stderr));
+  } finally {
+    other.close();
+  }
 });

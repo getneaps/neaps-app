@@ -34,7 +34,10 @@ export function parseClaude(line) {
       return [];
     });
   }
-  if (m.type === 'result' && m.is_error) return [`Failed: ${m.result ?? m.subtype}`];
+  if (m.type === 'result' && m.is_error) {
+    const reason = String(m.result ?? m.subtype);
+    return [/not logged in|\/login/i.test(reason) ? 'Failed: you are not signed in to Claude. Run "neaps login" in a terminal, then try again.' : `Failed: ${reason}`];
+  }
   return [];
 }
 

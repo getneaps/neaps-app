@@ -146,10 +146,12 @@ export function serve(port) {
     }
   });
   runner.bus.setMaxListeners(0);
-  const timer = setInterval(schedules.tick, 30_000);
-  server.on('close', () => clearInterval(timer));
   return new Promise((ok, fail) => {
     server.once('error', fail);
-    server.listen(port, '127.0.0.1', () => { runner.setOrigin(`http://127.0.0.1:${server.address().port}`); runner.recover(); schedules.tick(); ok(server); });
+    server.listen(port, '127.0.0.1', () => { runner.setOrigin(`http://127.0.0.1:${server.address().port}`); runner.recover();
+      // Start the timer only once the port is ours, or a second NEAPS would never exit.
+      const timer = setInterval(schedules.tick, 30_000);
+      server.on('close', () => clearInterval(timer));
+      schedules.tick(); ok(server); });
   });
 }

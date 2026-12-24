@@ -21,11 +21,22 @@ async function openBrowser() {
   spawn(file, params, { detached: true, stdio: 'ignore' }).on('error', () => {}).unref();
 }
 
+// True when the program on this port is NEAPS itself.
+const alreadyRunning = () => fetch(`http://localhost:${port}/api/state`, { signal: AbortSignal.timeout(3000) })
+  .then((r) => r.json()).then((s) => Array.isArray(s.tickets) && Array.isArray(s.agents)).catch(() => false);
+
 try {
   if (command === 'start') {
     const { serve } = await import('../src/server.js');
     const { stopAll } = await import('../src/runner.js');
-    await serve(port);
+    try {
+      await serve(port);
+    } catch (e) {
+      if (e.code !== 'EADDRINUSE' || !(await alreadyRunning())) throw e;
+      console.log(`NEAPS is already running at http://localhost:${port}`);
+      if (open) await openBrowser();
+      process.exit(0);
+    }
     console.log(`NEAPS is running at http://localhost:${port}\nPress Ctrl+C to stop.`);
     if (open) await openBrowser();
     process.on('SIGINT', () => { stopAll(); setTimeout(() => process.exit(0), 500); });
@@ -61,6 +72,6 @@ try {
     if (command !== 'help' && command !== '--help') process.exitCode = 1;
   }
 } catch (e) {
-  console.error(e.code === 'EADDRINUSE' ? 'Port already in use. NEAPS may already be running; try another port: neaps start 4621' : e.message);
+  console.error(e.code === 'EADDRINUSE' ? `Port ${port} is used by another program. Try another port: neaps start ${port + 1}` : e.message);
   process.exitCode = 1;
 }
