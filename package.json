@@ -1,6 +1,6 @@
 {
   "name": "getneaps",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "description": "Local-first workspace for AI coding agents",
   "license": "MIT",
   "type": "module",
@@ -19,7 +19,7 @@
     "type": "git",
     "url": "git+https://github.com/getneaps/neaps-app.git"
   },
-  "homepage": "https://github.com/getneaps/neaps-app#readme",
+  "homepage": "https://getneaps.com",
   "bugs": "https://github.com/getneaps/neaps-app/issues",
   "keywords": [
     "ai",

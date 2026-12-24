@@ -15,6 +15,8 @@ const FILES = {
   '/app.js': ['app.js', 'text/javascript'],
   '/logo.svg': ['logo.svg', 'image/svg+xml'],
   '/icon.svg': ['icon.svg', 'image/svg+xml'],
+  '/fonts/space-grotesk.woff2': ['fonts/space-grotesk.woff2', 'font/woff2'],
+  '/fonts/jetbrains-mono.woff2': ['fonts/jetbrains-mono.woff2', 'font/woff2'],
 };
 
 async function readJson(req) {

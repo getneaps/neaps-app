@@ -110,4 +110,4 @@ To see this without AI, write "try permission" in a ticket and run the Demo agen
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE). The bundled fonts, Space Grotesk and JetBrains Mono, use the SIL Open Font License; see `public/fonts/`.

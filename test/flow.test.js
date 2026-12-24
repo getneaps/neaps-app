@@ -322,6 +322,18 @@ test('other sites cannot call the server', async () => {
   assert.equal(status, 403);
 });
 
+test('the board serves its own fonts', async () => {
+  const css = await (await fetch(`${base}/app.css`)).text();
+  const urls = [...css.matchAll(/url\(([^)]+)\)/g)].map((m) => m[1]);
+  assert.equal(urls.length, 2);
+  for (const url of urls) {
+    const r = await fetch(new URL(url, `${base}/app.css`));
+    assert.equal(r.status, 200);
+    assert.match(r.headers.get('content-type'), /^font\/woff2/);
+    assert.equal(Buffer.from(await r.arrayBuffer()).subarray(0, 4).toString(), 'wOF2');
+  }
+});
+
 test('the MCP server passes on permissions and remembers identical commands', async () => {
   const permissions = await import('../src/permissions.js');
   const token = permissions.openRun(-1);
