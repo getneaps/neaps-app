@@ -1,7 +1,7 @@
 {
   "name": "getneaps",
   "version": "0.1.5",
-  "description": "Local-first workspace for AI coding agents",
+  "description": "A ticket board for Claude Code and Codex that runs on your computer",
   "license": "MIT",
   "type": "module",
   "bin": {
